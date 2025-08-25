@@ -2,8 +2,6 @@ module byfood
 
 go 1.23
 
-toolchain go1.23.10
-
 require (
 	github.com/google/uuid v1.6.0
 	github.com/stretchr/testify v1.8.4

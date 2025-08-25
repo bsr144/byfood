@@ -34,15 +34,15 @@ docker-build:
 	docker build -t byfood-api .
 
 docker-run:
-	docker-compose up --build
+	docker-compose up --build -d
 
 # Database
 migrate-up:
-	docker-compose exec db psql -U library_user -d library_db -f /docker-entrypoint-initdb.d/001_create_books_table.sql
-	docker-compose exec db psql -U library_user -d library_db -f /docker-entrypoint-initdb.d/002_seed_books.sql
+	docker-compose exec byfood-postgres psql -U byfood_user -d byfood_db -f /docker-entrypoint-initdb.d/001_create_books_table.sql
+	docker-compose exec byfood-postgres psql -U byfood_user -d byfood_db -f /docker-entrypoint-initdb.d/002_seed_books.sql
 
 migrate-down:
-	docker-compose exec db psql -U library_user -d library_db -c "DROP TABLE IF EXISTS books CASCADE;"
+	docker-compose exec byfood-postgres psql -U byfood_user -d byfood_db -c "DROP TABLE IF EXISTS books CASCADE;"
 
 seed:
-	docker-compose exec db psql -U library_user -d library_db -f /docker-entrypoint-initdb.d/002_seed_books.sql
+	docker-compose exec byfood-postgres psql -U byfood_user -d byfood_db -f /docker-entrypoint-initdb.d/002_seed_books.sql
