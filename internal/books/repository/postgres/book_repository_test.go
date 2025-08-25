@@ -6,6 +6,7 @@ import (
 
 	"byfood/internal/books/model"
 
+	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"gorm.io/driver/sqlite"
@@ -16,7 +17,20 @@ func setupTestDB(t *testing.T) *gorm.DB {
 	db, err := gorm.Open(sqlite.Open(":memory:"), &gorm.Config{})
 	require.NoError(t, err)
 
-	err = db.AutoMigrate(&model.Book{})
+	err = db.Exec(`
+		CREATE TABLE books (
+			id TEXT PRIMARY KEY,
+			title TEXT NOT NULL,
+			author TEXT NOT NULL,
+			year INTEGER NOT NULL,
+			isbn TEXT,
+			genre TEXT,
+			description TEXT,
+			cover_url TEXT,
+			created_at DATETIME,
+			updated_at DATETIME
+		)
+	`).Error
 	require.NoError(t, err)
 
 	return db
@@ -32,6 +46,8 @@ func TestBookRepository_Create(t *testing.T) {
 		Author: "Test Author",
 		Year:   2020,
 	}
+
+	book.ID = uuid.New()
 
 	err := repo.Create(ctx, book)
 
@@ -50,6 +66,8 @@ func TestBookRepository_GetByID(t *testing.T) {
 		Year:   2020,
 	}
 
+	book.ID = uuid.New()
+
 	err := repo.Create(ctx, book)
 	require.NoError(t, err)
 
@@ -67,7 +85,6 @@ func TestBookRepository_GetAll(t *testing.T) {
 
 	ctx := context.Background()
 
-	// Create test books
 	books := []*model.Book{
 		{Title: "Book 1", Author: "Author 1", Year: 2020},
 		{Title: "Book 2", Author: "Author 2", Year: 2021},
@@ -75,6 +92,8 @@ func TestBookRepository_GetAll(t *testing.T) {
 	}
 
 	for _, book := range books {
+
+		book.ID = uuid.New()
 		err := repo.Create(ctx, book)
 		require.NoError(t, err)
 	}
@@ -96,6 +115,8 @@ func TestBookRepository_Update(t *testing.T) {
 		Author: "Original Author",
 		Year:   2020,
 	}
+
+	book.ID = uuid.New()
 
 	err := repo.Create(ctx, book)
 	require.NoError(t, err)
@@ -120,6 +141,8 @@ func TestBookRepository_Delete(t *testing.T) {
 		Author: "Test Author",
 		Year:   2020,
 	}
+
+	book.ID = uuid.New()
 
 	err := repo.Create(ctx, book)
 	require.NoError(t, err)
