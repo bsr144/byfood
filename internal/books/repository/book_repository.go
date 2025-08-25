@@ -1,0 +1,15 @@
+package repository
+
+import (
+	"context"
+
+	"byfood/internal/books/model"
+)
+
+type BookRepository interface {
+	Create(ctx context.Context, book *model.Book) error
+	GetByID(ctx context.Context, id string) (*model.Book, error)
+	GetAll(ctx context.Context, query string, page, pageSize int, sort string) ([]*model.Book, int64, error)
+	Update(ctx context.Context, book *model.Book) error
+	Delete(ctx context.Context, id string) error
+}
