@@ -5,8 +5,15 @@ import (
 
 	"byfood/internal/books/dto"
 	"byfood/internal/books/model"
-	"byfood/internal/books/repository"
 )
+
+type BookRepository interface {
+	Create(ctx context.Context, book *model.Book) error
+	GetByID(ctx context.Context, id string) (*model.Book, error)
+	GetAll(ctx context.Context, query string, page, pageSize int, sort string) ([]*model.Book, int64, error)
+	Update(ctx context.Context, book *model.Book) error
+	Delete(ctx context.Context, id string) error
+}
 
 type BookUseCase interface {
 	Create(ctx context.Context, req *dto.CreateBookRequest) (*dto.BookResponse, error)
@@ -17,10 +24,10 @@ type BookUseCase interface {
 }
 
 type bookUseCase struct {
-	bookRepo repository.BookRepository
+	bookRepo BookRepository
 }
 
-func NewBookUseCase(bookRepo repository.BookRepository) BookUseCase {
+func NewBookUseCase(bookRepo BookRepository) BookUseCase {
 	return &bookUseCase{
 		bookRepo: bookRepo,
 	}
