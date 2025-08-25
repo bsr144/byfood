@@ -9,7 +9,6 @@ import (
 	"go.uber.org/zap"
 )
 
-// RequestID adds a request ID to the context
 func RequestID() fiber.Handler {
 	return func(c *fiber.Ctx) error {
 		requestID := c.Get("X-Request-ID")
@@ -21,13 +20,11 @@ func RequestID() fiber.Handler {
 	}
 }
 
-// Logger logs HTTP requests
 func Logger() fiber.Handler {
 	return func(c *fiber.Ctx) error {
 		start := time.Now()
 		requestID := c.Get("X-Request-ID")
 
-		// Log request start
 		infrastructure.GetLogger().Info("Request started",
 			zap.String("request_id", requestID),
 			zap.String("method", c.Method()),
@@ -36,13 +33,10 @@ func Logger() fiber.Handler {
 			zap.String("user_agent", c.Get("User-Agent")),
 		)
 
-		// Process request
 		err := c.Next()
 
-		// Calculate latency
 		latency := time.Since(start)
 
-		// Log request end
 		infrastructure.GetLogger().Info("Request completed",
 			zap.String("request_id", requestID),
 			zap.String("method", c.Method()),
@@ -56,7 +50,6 @@ func Logger() fiber.Handler {
 	}
 }
 
-// CORS handles Cross-Origin Resource Sharing
 func CORS(origins string) fiber.Handler {
 	return func(c *fiber.Ctx) error {
 		c.Set("Access-Control-Allow-Origin", origins)
@@ -72,7 +65,6 @@ func CORS(origins string) fiber.Handler {
 	}
 }
 
-// Recovery recovers from panics
 func Recovery() fiber.Handler {
 	return func(c *fiber.Ctx) error {
 		defer func() {
